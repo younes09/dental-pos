@@ -802,7 +802,16 @@
             document.getElementById('payment-method').textContent = paymentMethodsFR[rawMethod] || sale.payment_method || 'Espèce';
 
             // Calculate Effective Tax Rate
-            const saleTaxRate = isBL ? 0 : (parseFloat(sale.tax) / (parseFloat(sale.subtotal) - parseFloat(sale.discount)));
+            // Two kinds of sales exist:
+            //  - old sales: prices HT, VAT added on top (total = subtotal - discount + tax)
+            //  - new sales: prices TTC, VAT included   (total = subtotal - discount)
+            const rawTax = parseFloat(sale.tax) || 0;
+            const rawTotal = parseFloat(sale.total) || 0;
+            const rawTaxable = (parseFloat(sale.subtotal) || 0) - (parseFloat(sale.discount) || 0);
+            const pricesIncludeVat = !isBL && rawTax > 0 && Math.abs(rawTotal - rawTaxable) < 0.01;
+            const saleTaxRate = isBL ? 0 : (pricesIncludeVat ? rawTax / (rawTotal - rawTax) : rawTax / rawTaxable);
+            // Factor to convert stored amounts to HT (1 for old HT sales)
+            const htFactor = pricesIncludeVat ? 1 / (1 + saleTaxRate) : 1;
             // TVA % shown on the invoice: rate actually applied to this sale (0 for BL)
             const effectiveRate = isBL ? 0 : (isFinite(saleTaxRate) && saleTaxRate > 0 ? saleTaxRate : (parseFloat(sale.tax) > 0 ? vatRate / 100 : 0));
             const taxPercent = Math.round(effectiveRate * 100);
@@ -812,8 +821,8 @@
             itemsTbody.innerHTML = items.map((item, idx) => {
                 const numStr = String(idx + 1).padStart(3, '0');
                 const itemVat = `${taxPercent}%`;
-                const unitPriceHT = parseFloat(item.unit_price) || 0;
-                const totalHT = parseFloat(item.total) || 0;
+                const unitPriceHT = (parseFloat(item.unit_price) || 0) * htFactor;
+                const totalHT = (parseFloat(item.total) || 0) * htFactor;
                 
                 return `
                     <tr>
@@ -829,8 +838,8 @@
             }).join('');
 
             // Populate Totals Table
-            const subtotalVal = parseFloat(sale.subtotal);
-            const discountVal = parseFloat(sale.discount);
+            const subtotalVal = (parseFloat(sale.subtotal) || 0) * htFactor;
+            const discountVal = (parseFloat(sale.discount) || 0) * htFactor;
             const taxVal = parseFloat(sale.tax) || 0;
             const totalVal = parseFloat(sale.total);
             const paidVal = parseFloat(sale.paid_amount !== undefined && sale.paid_amount !== null ? sale.paid_amount : totalVal);
@@ -849,7 +858,8 @@
             // Net HT after discount (only shown when there is a discount)
             const netHtRow = document.getElementById('receipt-net-ht-row');
             if (discountVal > 0) {
-                document.getElementById('receipt-net-ht').textContent = Math.max(0, subtotalVal - discountVal).toFixed(2);
+                const netHT = pricesIncludeVat ? (rawTotal - rawTax) : Math.max(0, subtotalVal - discountVal);
+                document.getElementById('receipt-net-ht').textContent = netHT.toFixed(2);
                 netHtRow.style.display = 'table-row';
             } else {
                 netHtRow.style.display = 'none';
