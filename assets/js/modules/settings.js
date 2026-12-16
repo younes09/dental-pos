@@ -99,6 +99,7 @@ var settingsModule = {
                 if (settings.store_bank_account !== undefined) businessForm.elements['store_bank_account'].value = settings.store_bank_account;
                 if (settings.store_bank_number !== undefined) businessForm.elements['store_bank_number'].value = settings.store_bank_number;
                 if (settings.address) businessForm.elements['address'].value = settings.address;
+                if (settings.business_activity !== undefined) businessForm.elements['business_activity'].value = settings.business_activity;
                 if (settings.nif) businessForm.elements['nif'].value = settings.nif;
                 if (settings.nis) businessForm.elements['nis'].value = settings.nis;
                 if (settings.rc) businessForm.elements['rc'].value = settings.rc;

@@ -123,6 +123,8 @@ var sales_historyModule = {
                     }
                 }
             ],
+            // Most recent sales first by default (date desc, then id desc)
+            order: [[1, 'desc'], [0, 'desc']],
             language: App.getDataTableLanguage(),
             dom: '<"d-flex justify-content-between align-items-center mb-3"lf>rt<"d-flex justify-content-between align-items-center mt-3"ip>'
         });
