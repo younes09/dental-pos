@@ -13,4 +13,4 @@
 
 
 #Ignore img that start with 'store_logo' in assets folder
-/assets/img/store_logo.*
+/assets/img/store_logo*
