@@ -1001,8 +1001,9 @@ var posModule = {
         const currentTaxRate = invoiceType === 'BL' ? 0 : this.taxRate;
 
         const taxableAmount = Math.max(0, subtotal - discountAmount);
-        const tax = Math.round(taxableAmount * currentTaxRate * 100) / 100;
-        const total = Math.round((taxableAmount + tax) * 100) / 100;
+        // Prices are TTC (VAT included): extract the VAT, do not add it on top
+        const total = Math.round(taxableAmount * 100) / 100;
+        const tax = Math.round((total - total / (1 + currentTaxRate)) * 100) / 100;
 
         // Calculate potential points earned
         const earningRate = parseFloat(App.state.settings.loyalty_earning_rate || 100);

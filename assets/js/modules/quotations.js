@@ -179,8 +179,9 @@ var quotationsModule = {
 
         const taxable = subtotal - discount;
         const taxRate = parseFloat(App.state.settings.vat_rate || 0) / 100;
-        const tax = taxable * taxRate;
-        const total = taxable + tax;
+        // Prices are TTC (VAT included): extract the VAT, do not add it on top
+        const total = taxable;
+        const tax = total - total / (1 + taxRate);
 
         document.getElementById('quo-subtotal-display').textContent = App.formatCurrency(subtotal);
         document.getElementById('quo-tax-display').textContent = App.formatCurrency(tax);

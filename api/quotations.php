@@ -113,8 +113,9 @@ try {
             $stmt = $pdo->query("SELECT setting_value FROM settings WHERE setting_key = 'vat_rate'");
             $tax_rate = (float)($stmt->fetchColumn() ?? 0) / 100;
             
-            $tax = round($taxable * $tax_rate, 2);
-            $total = round($taxable + $tax, 2);
+            // Prices are entered TTC (VAT included): the VAT is extracted, never added on top.
+            $total = round($taxable, 2);
+            $tax = round($total - ($total / (1 + $tax_rate)), 2);
 
             $stmt = $pdo->prepare("
                 INSERT INTO quotations (customer_id, user_id, subtotal, discount, tax, total, status, notes) 

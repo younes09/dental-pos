@@ -230,8 +230,9 @@ try {
                 $tax_rate = 0;
             }
 
-            $tax = round($taxable * $tax_rate, 2);
-            $total = round($taxable + $tax, 2);
+            // Selling prices are entered TTC (VAT included): the VAT is extracted, never added on top.
+            $total = round($taxable, 2);
+            $tax = round($total - ($total / (1 + $tax_rate)), 2);
 
             $paid_amount = (float)($data['paid_amount'] ?? $total);
             if ($paid_amount < 0) throw new Exception('Paid amount cannot be negative');
@@ -565,6 +566,10 @@ try {
             
             $original_taxable  = max(0, $original_subtotal - $total_discount);
             $effective_tax_rate = ($original_taxable > 0) ? ((float)$sale['tax'] / $original_taxable) : 0;
+            // Sales recorded with TTC prices (VAT included): total == subtotal - discount, so no VAT must be added to the refund.
+            if (abs(((float)$sale['total']) - $original_taxable) < 0.01) {
+                $effective_tax_rate = 0;
+            }
 
             // Pre-fetch batch types to avoid N+1 queries
             $product_ids = array_unique(array_column($data['items'], 'product_id'));

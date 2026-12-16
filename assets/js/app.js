@@ -503,7 +503,7 @@ const App = {
 
         script = document.createElement('script');
         script.id = scriptId;
-        script.src = `assets/js/modules/${viewName}.js?v=1.0.3`;
+        script.src = `assets/js/modules/${viewName}.js?v=1.0.4`;
         script.onerror = () => {
             console.warn(`No logic module found for ${viewName}`);
         };

@@ -370,10 +370,10 @@ if (!isset($_SESSION['user_id'])) {
     
     <!-- Translation Dictionary -->
     <!-- Fix #19: Use a static version string instead of time() to allow browser caching -->
-    <script src="assets/js/locales.js?v=1.0.1"></script>
+    <script src="assets/js/locales.js?v=1.0.2"></script>
     
     <!-- Core App Logic -->
-    <script src="assets/js/app.js?v=1.0.3"></script>
+    <script src="assets/js/app.js?v=1.0.4"></script>
     <script>
         // Inject user session data for RBAC
         App.state.user = {
